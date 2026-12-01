@@ -1000,6 +1000,7 @@ class TelnyxClient {
       pushDeviceToken: notificationToken,
       pushNotificationProvider:
           defaultTargetPlatform == TargetPlatform.android ? 'android' : 'ios',
+      pushEnvironment: config.pushEnvironment,
     );
 
     final loginParams = LoginParams(
@@ -1043,6 +1044,7 @@ class TelnyxClient {
       pushDeviceToken: notificationToken,
       pushNotificationProvider:
           defaultTargetPlatform == TargetPlatform.android ? 'android' : 'ios',
+      pushEnvironment: config.pushEnvironment,
     );
 
     final loginParams = LoginParams(
@@ -1518,11 +1520,13 @@ class TelnyxClient {
       notificationParams = UserVariables(
         pushDeviceToken: fcmToken,
         pushNotificationProvider: 'android',
+        pushEnvironment: config.pushEnvironment,
       );
     } else if (defaultTargetPlatform == TargetPlatform.iOS) {
       notificationParams = UserVariables(
         pushDeviceToken: fcmToken,
         pushNotificationProvider: 'ios',
+        pushEnvironment: config.pushEnvironment,
       );
     }
 
@@ -1576,11 +1580,13 @@ class TelnyxClient {
       notificationParams = UserVariables(
         pushDeviceToken: fcmToken,
         pushNotificationProvider: 'android',
+        pushEnvironment: config.pushEnvironment,
       );
     } else if (defaultTargetPlatform == TargetPlatform.iOS) {
       notificationParams = UserVariables(
         pushDeviceToken: fcmToken,
         pushNotificationProvider: 'ios',
+        pushEnvironment: config.pushEnvironment,
       );
     }
 
@@ -1685,7 +1691,7 @@ class TelnyxClient {
   /// [connectWithToken] and have a `notificationToken` provided in the config.
   /// It sends a request to the Telnyx backend to stop sending push notifications
   /// to the associated device token.
-  void disablePushNotifications() {
+  void disablePushNotifications({PushEnvironment? pushEnvironment}) {
     final config = _storedCredentialConfig ?? _storedTokenConfig;
     if (config != null && config.notificationToken != null) {
       final uuid = const Uuid().v4();
@@ -1698,6 +1704,7 @@ class TelnyxClient {
               defaultTargetPlatform == TargetPlatform.android
                   ? 'android'
                   : 'ios',
+          pushEnvironment: pushEnvironment ?? config.pushEnvironment,
         ),
       );
       final disablePushMessage = DisablePushMessage(
@@ -2170,6 +2177,7 @@ class TelnyxClient {
           sipCallerIDName: tokenConfig.sipCallerIDName,
           sipCallerIDNumber: tokenConfig.sipCallerIDNumber,
           notificationToken: tokenConfig.notificationToken,
+          pushEnvironment: tokenConfig.pushEnvironment,
           region: Region.auto,
           // Force auto region for fallback
           fallbackOnRegionFailure: tokenConfig.fallbackOnRegionFailure,
@@ -2195,6 +2203,7 @@ class TelnyxClient {
           sipCallerIDName: credConfig.sipCallerIDName,
           sipCallerIDNumber: credConfig.sipCallerIDNumber,
           notificationToken: credConfig.notificationToken,
+          pushEnvironment: credConfig.pushEnvironment,
           region: Region.auto,
           // Force auto region for fallback
           fallbackOnRegionFailure: credConfig.fallbackOnRegionFailure,
@@ -2296,8 +2305,11 @@ class TelnyxClient {
                             defaultTargetPlatform == TargetPlatform.android
                                 ? 'android'
                                 : 'ios';
-                        const String pushEnvironment =
-                            kDebugMode ? 'development' : 'production';
+                        final config =
+                            _storedCredentialConfig ?? _storedTokenConfig;
+                        final pushEnvironment = resolvePushEnvironment(
+                          config?.pushEnvironment,
+                        ).value;
                         final AttachCallMessage attachCallMessage =
                             AttachCallMessage(
                           method: SocketMethod.attachCall,

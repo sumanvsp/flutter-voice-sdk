@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:telnyx_webrtc/model/push_environment.dart';
 import 'package:telnyx_webrtc/utils/logging/global_logger.dart';
 
 class LoginMessage {
@@ -88,8 +88,13 @@ class LoginParams {
 class UserVariables {
   String? pushDeviceToken;
   String? pushNotificationProvider;
+  PushEnvironment? pushEnvironment;
 
-  UserVariables({this.pushDeviceToken, this.pushNotificationProvider});
+  UserVariables({
+    this.pushDeviceToken,
+    this.pushNotificationProvider,
+    this.pushEnvironment,
+  });
 
   UserVariables.fromJson(Map<String, dynamic> json) {
     pushDeviceToken = json['push_device_token'];
@@ -100,9 +105,9 @@ class UserVariables {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['push_device_token'] = pushDeviceToken;
     data['push_notification_provider'] = pushNotificationProvider;
-    const String pushEnvironment = kDebugMode ? 'debug' : 'production';
-    data['push_notification_environment'] = pushEnvironment;
-    GlobalLogger().d('pushEnvironment: $pushEnvironment');
+    final environment = resolvePushEnvironment(pushEnvironment).value;
+    data['push_notification_environment'] = environment;
+    GlobalLogger().d('pushEnvironment: $environment');
     return data;
   }
 }

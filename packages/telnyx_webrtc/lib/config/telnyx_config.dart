@@ -3,6 +3,9 @@ import 'package:telnyx_webrtc/utils/logging/custom_logger.dart';
 import 'package:telnyx_webrtc/model/region.dart';
 import 'package:telnyx_webrtc/model/tx_ice_server.dart';
 import 'package:telnyx_webrtc/model/tx_server_configuration.dart';
+import 'package:telnyx_webrtc/model/push_environment.dart';
+
+export 'package:telnyx_webrtc/model/push_environment.dart';
 
 /// Base configuration class for common parameters
 class Config {
@@ -11,6 +14,7 @@ class Config {
     required this.sipCallerIDName,
     required this.sipCallerIDNumber,
     this.notificationToken,
+    this.pushEnvironment,
     this.autoReconnect,
     this.logLevel = LogLevel.all,
     required this.debug,
@@ -37,6 +41,9 @@ class Config {
 
   /// Token used to register the device for notifications if required (FCM or APNS)
   final String? notificationToken;
+
+  /// APNs environment associated with [notificationToken].
+  final PushEnvironment? pushEnvironment;
 
   /// Flag to decide whether or not to attempt a reconnect (3 attempts) in the case of a login failure with legitimate credentials
   final bool? autoReconnect;
@@ -155,6 +162,7 @@ class CredentialConfig extends Config {
     required super.sipCallerIDName,
     required super.sipCallerIDNumber,
     super.notificationToken,
+    super.pushEnvironment,
     super.autoReconnect,
     required super.logLevel,
     required super.debug,
@@ -217,6 +225,7 @@ class TokenConfig extends Config {
     required super.sipCallerIDName,
     required super.sipCallerIDNumber,
     super.notificationToken,
+    super.pushEnvironment,
     super.autoReconnect,
     required super.logLevel,
     required super.debug,

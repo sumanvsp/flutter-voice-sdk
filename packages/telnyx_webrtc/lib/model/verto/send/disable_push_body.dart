@@ -1,3 +1,5 @@
+import 'package:telnyx_webrtc/model/push_environment.dart';
+
 class DisablePushMessage {
   DisablePushMessage({
     required this.id,
@@ -44,15 +46,19 @@ class PushUserVariables {
   PushUserVariables({
     required this.pushNotificationToken,
     required this.pushNotificationProvider,
+    this.pushEnvironment,
   });
 
   final String pushNotificationToken;
   final String pushNotificationProvider;
+  final PushEnvironment? pushEnvironment;
 
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
-      'push_notification_token': pushNotificationToken,
+      'push_device_token': pushNotificationToken,
       'push_notification_provider': pushNotificationProvider,
+      'push_notification_environment':
+          resolvePushEnvironment(pushEnvironment).value,
     };
   }
 }
